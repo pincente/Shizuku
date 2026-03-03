@@ -1,5 +1,12 @@
 plugins {
     id("idea")
+    id("com.android.application") apply false
+    id("com.android.library") apply false
+    id("org.jetbrains.kotlin.android") apply false
+}
+
+if (!JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_21)) {
+    throw new GradleException("JDK 21 is required to build Shizuku. Current JDK: ${JavaVersion.current()}. Set JAVA_HOME to a JDK 21 installation.")
 }
 
 idea.module {

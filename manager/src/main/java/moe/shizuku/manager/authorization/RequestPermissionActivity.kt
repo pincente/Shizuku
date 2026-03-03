@@ -22,7 +22,6 @@ import rikka.shizuku.ShizukuApiConstants.REQUEST_PERMISSION_REPLY_IS_ONETIME
 import rikka.shizuku.server.ktx.workerHandler
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.TimeoutException
 
 class RequestPermissionActivity : AppActivity() {
 
@@ -76,11 +75,13 @@ class RequestPermissionActivity : AppActivity() {
         Shizuku.addBinderReceivedListenerSticky(listener, workerHandler)
 
         return try {
-            countDownLatch.await(5, TimeUnit.SECONDS)
-            true
-        } catch (e: TimeoutException) {
-            LOGGER.e(e, "Binder not received in 5s")
-            false
+            val received = countDownLatch.await(5, TimeUnit.SECONDS)
+            if (!received) {
+                LOGGER.e("Binder not received in 5s")
+            }
+            received
+        } finally {
+            Shizuku.removeBinderReceivedListener(listener)
         }
     }
 

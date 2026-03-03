@@ -10,7 +10,6 @@ import rikka.shizuku.ShizukuProvider
 import rikka.shizuku.server.ktx.workerHandler
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.TimeoutException
 
 class ShizukuManagerProvider : ShizukuProvider() {
 
@@ -59,11 +58,15 @@ class ShizukuManagerProvider : ShizukuProvider() {
                 Shizuku.addBinderReceivedListenerSticky(listener, workerHandler)
 
                 return try {
-                    countDownLatch.await(5, TimeUnit.SECONDS)
-                    reply
-                } catch (e: TimeoutException) {
-                    LOGGER.e(e, "Binder not received in 5s")
-                    null
+                    val received = countDownLatch.await(5, TimeUnit.SECONDS)
+                    if (!received) {
+                        LOGGER.e("Binder not received in 5s")
+                        null
+                    } else {
+                        reply
+                    }
+                } finally {
+                    Shizuku.removeBinderReceivedListener(listener)
                 }
             } catch (e: Throwable) {
                 LOGGER.e(e, "sendUserService")

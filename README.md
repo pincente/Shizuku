@@ -70,6 +70,7 @@ https://github.com/RikkaApps/Shizuku-API#migration-guide-for-existing-applicatio
 ### Build
 
 - Clone with `git clone --recurse-submodules`
+- Use JDK 21 (`JAVA_HOME` should point to a Java 21 installation)
 - Run gradle task `:manager:assembleDebug` or `:manager:assembleRelease`
 
 The `:manager:assembleDebug` task generates a debuggable server. You can attach a debugger to `shizuku_server` to debug the server. Be aware that, in Android Studio, "Run/Debug configurations" - "Always install with package manager" should be checked, so that the server will use the latest code.
